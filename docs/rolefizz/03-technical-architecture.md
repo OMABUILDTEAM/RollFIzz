@@ -143,7 +143,7 @@ If Gemini times out, returns an error, or produces malformed output during ATS r
 
 ## 7. Hosting, Upgrade Path & Estimated Tech Budget
 
-### Prototype (Sunday, 29 November 2026) vs. 12-Week Launch
+### Prototype (Before Sunday, 13 December 2026) vs. 12-Week Launch
 * **Prototype:** Vercel Hobby (Next.js), Render Free/Starter (FastAPI), Supabase Free tier, Razorpay **Test Mode**, Daily Free tier (or mocked room link if video is deferred to Week 3), Gemini API Free/Pay-as-you-go.
 * **Production Upgrade Path (50–100 students/month):** Upgrade Render to an always-on instance (avoids 30-second cold starts during live bookings), upgrade Supabase to Pro for automated daily backups and higher storage/auth limits, and switch Razorpay to Live Mode after `DEC-01` and `DEC-03` are signed off.
 

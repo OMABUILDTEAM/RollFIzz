@@ -1,6 +1,6 @@
 # RoleFizz Delivery Plan and Testing Matrix
 
-**Status:** 12-week execution plan | **Milestone 1:** Sunday, 29 November 2026 (Prototype)  
+**Status:** 12-week execution plan | **Milestone 1:** Before Sunday, 13 December 2026 (Prototype — 2-week sprint)  
 **Related Docs:** [01-product-requirements.md](./01-product-requirements.md) | [02-portals-and-workflows.md](./02-portals-and-workflows.md) | [03-technical-architecture.md](./03-technical-architecture.md)
 
 ---
@@ -22,11 +22,11 @@
 
 ---
 
-## 2. Prototype Milestone: Sunday, 29 November 2026
+## 2. Prototype Milestone: Before Sunday, 13 December 2026
 
-**Goal:** Prove the core student résumé journey works live end-to-end, while clearly labeling sample booking/feedback screens.
+**Goal:** Prove the core student résumé journey works live end-to-end within two Sundays (by **13 Dec 2026**), while clearly labeling sample booking/feedback screens.
 
-### What Must Work Live on 29 Nov 2026
+### What Must Work Live by 13 Dec 2026
 1. **Sign-In (`REQ-01`):** Student signs in via Supabase Auth and lands on Student Dashboard.
 2. **Private CV Upload (`REQ-02`):** Priya (a final-year undergraduate student) uploads a CV; FastAPI stores it in private Supabase Storage.
 3. **Basic ATS Scan (`REQ-03`):** FastAPI extracts text, runs readability/section checks + basic JD keyword match, and returns findings.
@@ -39,10 +39,11 @@
 
 | Phase | Task & Deliverable | Owner | Dependency | Definition of Done |
 | :--- | :--- | :--- | :--- | :--- |
-| **Wk 1 (By 29 Nov)** | Repo scaffold, Auth, private CV upload, basic scan, PDF export | **Backend Engineer** (API) & **Frontend Engineer** (UI) | Technical contract from **Product Lead** | Priya signs in, uploads CV, runs scan, and downloads readable PDF live. |
-| **Wk 1 (By 29 Nov)** | Sample ATS test CVs & expected findings | **ATS & Metrics Lead** | None | 3 sample CVs (including Priya, with no work experience) documented with expected checks. |
-| **Wk 2** | Architecture & open-decision review (`DEC-01`, `DEC-02`) | **Architecture Reviewer** & **Product Lead** | Prototype demo | `DEC-01` (retry vs. 2 rounds) & `DEC-02` (transcription) logged as resolved or timed. |
-| **Wk 2** | Commercial terms & INR price approval (`DEC-03`) | **Commercial & Sponsor Approver** & **Product Strategy Advisor** | Cost estimate from **Product Lead** | Final INR price, refund, and no-show rules approved in writing. |
+| **Wk 1 (By Sun, 6 Dec)** | Repo scaffold, Supabase Auth, private CV upload & basic ATS scan | **Backend Engineer** (API) & **Frontend Engineer** (UI) | Technical contract from **Product Lead** | Priya signs in, uploads CV privately, and views extracted text + basic scan findings. |
+| **Wk 1 (By Sun, 6 Dec)** | Sample ATS test CVs & expected findings | **ATS & Metrics Lead** | None | 3 sample CVs (including Priya, with no work experience) documented with expected checks. |
+| **Wk 2 (By Sun, 13 Dec)** | Editable CV text, readable PDF export (failed-export guard) & Razorpay Test Mode | **Backend Engineer** & **Frontend Engineer** | Wk 1 scan API | **Prototype live:** Priya edits text, downloads readable PDF, and sees clearly labeled sample booking/feedback screens. |
+| **Wk 2 (By Sun, 13 Dec)** | Prototype review & open-decision lock (`DEC-01`, `DEC-02`) | **Architecture Reviewer** & **Product Lead** | Live prototype demo | `DEC-01` (retry vs. 2 rounds) & `DEC-02` (transcription) resolved before billing work starts. |
+| **Wk 2 (By Sun, 13 Dec)** | Commercial terms & INR price approval (`DEC-03`) | **Commercial & Sponsor Approver** & **Product Strategy Advisor** | Cost estimate from **Product Lead** | Final INR price, refund, and no-show rules approved in writing. |
 | **Wk 3–4** | Grounded Gemini ATS suggestions + fallback (`REQ-03`) | **Backend Engineer** | Sample CVs from **ATS & Metrics Lead** | AI suggestions never invent facts; fallback works when Gemini fails. |
 | **Wk 3–4** | Student Onboarding & UI copy | **Onboarding & Copy Lead** | Page wireframes from **Frontend Engineer** | Plain-English labels for ATS estimate, IST times, and retry status reviewed. |
 | **Wk 5–6** | Interviewer availability, slot locking & IST booking (`REQ-04`) | **Backend Engineer** & **Frontend Engineer** | DB schema approved by **Architecture Reviewer** | Two concurrent bookings on one slot allow only 1 winner; times shown in IST. |

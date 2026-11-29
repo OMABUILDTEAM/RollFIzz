@@ -34,7 +34,7 @@ RoleFizz launches with a focused cohort of **50–100 students per month** (indi
 | **1** | **[Product Requirements (PRD)](./docs/rolefizz/01-product-requirements.md)** | Problem statement, free vs. paid model, approved rules (`REQ-01`–`REQ-10`), metrics, and open decisions (`DEC-01`–`DEC-04`) | **All Team Members** |
 | **2** | **[Portals & Workflows](./docs/rolefizz/02-portals-and-workflows.md)** | Public pages + all 4 portals (Student, Interviewer, Admin, College), Mermaid flows, and edge-case UI states | **Frontend**, **Product**, **College Ops**, **QA** |
 | **3** | **[Technical Architecture](./docs/rolefizz/03-technical-architecture.md)** | System diagram, API-to-DB mapping, concurrency guards, AI fallback, hosting upgrade path, and cost assumptions | **Backend**, **Frontend**, **Architecture Reviewer** |
-| **4** | **[Delivery & Testing Plan](./docs/rolefizz/04-delivery-and-testing.md)** | Role ownership, Nov 29 prototype milestone, 12-week roadmap, and 10-case QA test matrix | **QA & Release**, **Engineering**, **Product** |
+| **4** | **[Delivery & Testing Plan](./docs/rolefizz/04-delivery-and-testing.md)** | Role ownership, 13 Dec prototype milestone, 12-week roadmap, and 10-case QA test matrix | **QA & Release**, **Engineering**, **Product** |
 
 ---
 
@@ -105,5 +105,5 @@ flowchart LR
 
 | Milestone | Target | What Must Work |
 | :--- | :--- | :--- |
-| **Prototype** | **29 Nov 2026** | Live sign-in, private CV upload, basic ATS scan, readable PDF export (allowance preserved on failure), Razorpay **Test Mode**, and clearly labeled sample booking/feedback screens. |
+| **Prototype** | **Before 13 Dec 2026** | Live sign-in, private CV upload, basic ATS scan, readable PDF export (allowance preserved on failure), Razorpay **Test Mode**, and clearly labeled sample booking/feedback screens. |
 | **12-Week Launch** | **Week 12** | All 4 portals live for **50–100 students/month**, concurrent-safe IST slot booking, idempotent Razorpay payments, college cohorts, Daily video room (recording off), and 1+1 retry flow. |
