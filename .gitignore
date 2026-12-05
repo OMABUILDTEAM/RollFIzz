@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local database (pgserver, no Docker required)
+.localdb/
+pgdata/
+
+# Tooling / OS
+node_modules/
+.next/
+out/
+.DS_Store
+Thumbs.db
+*.log
