@@ -40,7 +40,10 @@ RoleFizz launches with a focused cohort of **50–100 students per month** (indi
 
 ## Repository File Structure
 
-> **Note:** `apps/`, `services/`, and `supabase/` currently contain starter `.gitkeep` placeholders so every team member knows where their code belongs. No application code has been written yet.
+> **Status:** Phase 0 backend foundation is implemented. See
+> [`services/api/README.md`](./services/api/README.md) for local setup, the API
+> contract, tests, and CI, and [`docs/adr/`](./docs/adr/) for the architecture
+> decisions behind it.
 
 ```text
 RollFIzz/

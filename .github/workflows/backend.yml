@@ -1,0 +1,69 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "services/api/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      APP_ENV: test
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@127.0.0.1:5432/postgres
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@127.0.0.1:5432/postgres
+      SUPABASE_JWT_SECRET: rolefizz-test-secret-at-least-32-bytes-long
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --frozen --all-groups
+
+      - run: uv run ruff check app tests scripts
+
+      - run: uv run ruff format --check app tests scripts
+
+      - run: uv run mypy
+
+      - run: uv run pytest
+
+      - name: Verify committed OpenAPI contract
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code -- openapi.json

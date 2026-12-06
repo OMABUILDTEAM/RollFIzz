@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: rolefizz-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    rootDir: services/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_VERSION
+        value: 0.1.0
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: STORAGE_BUCKET_RESUMES
+        value: resumes
+      - key: SLOT_HOLD_MINUTES
+        value: "10"
+      - key: API_CORS_ORIGINS
+        sync: false
