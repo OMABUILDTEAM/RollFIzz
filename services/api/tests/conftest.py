@@ -98,7 +98,7 @@ def database() -> Iterator[str]:
 
 
 @pytest.fixture
-def settings(database: str) -> Settings:
+def settings(database: str, tmp_path: Path) -> Settings:
     return Settings(
         app_env="test",
         database_url=database,
@@ -106,6 +106,8 @@ def settings(database: str) -> Settings:
         supabase_url="",
         api_cors_origins="http://localhost:3000",
         log_level="WARNING",
+        storage_backend="local",
+        storage_local_root=str(tmp_path / "storage"),
     )
 
 

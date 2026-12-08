@@ -57,3 +57,45 @@ def auth_header(
     lifetime: timedelta = timedelta(hours=1),
 ) -> dict[str, str]:
     return {"Authorization": f"Bearer {mint_token(user_id, secret=secret, lifetime=lifetime)}"}
+
+
+RESUME_TEXT = """Priya Sharma
+priya@rolefizz.local | +91 90000 00000
+
+SUMMARY
+Backend engineer with experience building Python services.
+
+EXPERIENCE
+- Built an async FastAPI service handling 50000 requests per day.
+- Reduced p95 latency by 40% through query optimization.
+- Led a team of 3 engineers to deliver an internal tool.
+
+PROJECTS
+- Designed a document pipeline that processed 1200 files daily.
+
+EDUCATION
+B.Tech in Computer Science, Demo University.
+
+SKILLS
+Python, FastAPI, PostgreSQL, Redis
+"""
+
+
+def make_pdf(text: str = RESUME_TEXT) -> bytes:
+    """Render plain text into a real, text-extractable PDF."""
+    import io
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = io.BytesIO()
+    page = canvas.Canvas(buffer, pagesize=A4)
+    y = 800
+    for line in text.split("\n"):
+        page.drawString(40, y, line)
+        y -= 14
+        if y < 40:
+            page.showPage()
+            y = 800
+    page.save()
+    return buffer.getvalue()
