@@ -221,6 +221,20 @@ async def apply_migrations(url: str) -> None:
         applied = {
             row["version"] for row in await conn.fetch("SELECT version FROM schema_migrations")
         }
+
+        # The pytest suite rebuilds `public` from the migrations directly, which
+        # drops this tracking table. If the schema already exists, treat every
+        # migration as applied instead of replaying 0001 and failing on enums.
+        if not applied and await conn.fetchval("SELECT to_regclass('public.profiles')"):
+            names = [migration.name for migration in sorted(MIGRATIONS_DIR.glob("*.sql"))]
+            await conn.executemany(
+                "INSERT INTO schema_migrations (version) VALUES ($1) "
+                "ON CONFLICT (version) DO NOTHING",
+                [(name,) for name in names],
+            )
+            print(f"Recorded {len(names)} already-applied migrations as the baseline")
+            return
+
         for migration in sorted(MIGRATIONS_DIR.glob("*.sql")):
             if migration.name in applied:
                 continue

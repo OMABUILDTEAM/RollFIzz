@@ -12,6 +12,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.security import TokenVerifier
 from app.db.session import configure_database, dispose_database
+from app.services.storage import build_storage
 
 
 @asynccontextmanager
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.token_verifier = TokenVerifier(settings)
+    app.state.storage = build_storage(settings)
 
     # Added first so RequestContextMiddleware (added last) wraps CORS responses too.
     app.add_middleware(

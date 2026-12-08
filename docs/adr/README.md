@@ -10,6 +10,9 @@ Short, numbered records of decisions that shape the RoleFizz backend.
 | [0004](0004-entitlement-ledger.md) | Append-only entitlement ledger with idempotent sources |
 | [0005](0005-database-enforced-concurrency.md) | Concurrency decided by database constraints |
 | [0006](0006-api-contract.md) | One error envelope, request IDs, cursor pagination |
+| [0007](0007-resume-extraction-and-scan.md) | Text-extraction-first résumé pipeline, decomposed scan |
+| [0008](0008-export-allowance-and-entitlements.md) | Free export allowance is a locked database fact |
+| [0009](0009-razorpay-test-mode-and-webhooks.md) | Razorpay test mode behind one adapter, idempotent webhooks |
 
 Add a new record for decisions that change module boundaries, data ownership,
 authentication/authorization, money, or public API shape. Do not rewrite an

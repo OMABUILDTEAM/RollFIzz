@@ -1,8 +1,10 @@
 # RoleFizz API
 
-FastAPI backend for RoleFizz. Phase 0 is the foundation only: configuration,
+FastAPI backend for RoleFizz. Phase 0 built the foundation: configuration,
 logging, error contract, JWT verification, role guards, database session layer,
-SQL schema, health endpoints, tests, and CI. Feature endpoints start in Phase 1.
+SQL schema, health endpoints, tests, and CI. Phase 1 adds the prototype spine:
+résumé upload/scan/export with a one-free-export allowance, and Razorpay
+test-mode payments.
 
 ## Requirements
 
@@ -75,7 +77,7 @@ uv run python -m scripts.export_openapi
 
 CI fails when the generated file differs from the committed one.
 
-Endpoints in Phase 0:
+Endpoints today:
 
 | Method | Path | Notes |
 | :--- | :--- | :--- |
@@ -83,6 +85,43 @@ Endpoints in Phase 0:
 | `GET` | `/readyz` | Readiness; checks the database |
 | `GET` | `/api/v1/me` | Authenticated profile (role from `profiles`) |
 | `GET` | `/api/v1/admin/whoami` | Admin-only guard proof |
+| `POST` | `/api/v1/resumes` | Upload a text-based PDF (multipart `file`) |
+| `POST` | `/api/v1/resumes/scratch` | Create a résumé from typed text |
+| `GET` | `/api/v1/resumes` | List the caller's résumés |
+| `GET` | `/api/v1/resumes/{id}` | Read one résumé |
+| `PATCH` | `/api/v1/resumes/{id}` | Edit text or structured JSON |
+| `POST` | `/api/v1/resumes/{id}/scan` | Readability + section + JD-match scan |
+| `GET` | `/api/v1/resumes/{id}/scans/latest` | Most recent scan |
+| `POST` | `/api/v1/resumes/{id}/export` | Build an ATS-friendly PDF |
+| `GET` | `/api/v1/resumes/{id}/exports/{export_id}/download` | Re-download a previous export |
+| `POST` | `/api/v1/payments/orders` | Create a test-mode Razorpay order |
+| `GET` | `/api/v1/payments/orders/{id}` | Read one order |
+| `POST` | `/api/v1/payments/verify` | Verify the checkout signature |
+| `POST` | `/api/v1/payments/webhook` | HMAC-verified Razorpay webhook |
+
+### Résumé flow
+
+1. Upload a **text-based** PDF or create a scratch résumé. Image-only PDFs are
+   rejected with `unreadable_pdf`; OCR is out of scope for Release 1.
+2. `scan` returns readability, detected/missing sections, and JD keyword match.
+   The score is labelled `estimate` on purpose and is never presented as a real
+   ATS verdict.
+3. `export` renders a single-column PDF and spends the one free export. The
+   allowance is keyed to `export_allowances`, so re-downloading the **same**
+   résumé costs nothing; a different résumé returns `409
+   allowance_exhausted`.
+
+Downloads are served by the API (`signed_url` is `null` for local storage), so
+`download_url` points at the authenticated download route. On Supabase the
+response carries a short-lived signed URL instead.
+
+### Payments
+
+Without `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` the order endpoint returns
+`stub: true` plus a `stub_...` order id so the frontend can build checkout
+locally. With keys set, orders are created against the Razorpay test API and
+`/verify` checks the `order_id|payment_id` HMAC. Webhooks are insert-first on
+`payment_events.razorpay_event_id`, so replays answer `{"status": "duplicate"}`.
 
 Every error uses one envelope:
 
@@ -119,12 +158,22 @@ uv run python scripts/smoke.py --base-url http://127.0.0.1:8000
 | `SUPABASE_ANON_KEY` | no | Frontend-facing public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | no | Server-only Supabase admin calls |
 | `API_CORS_ORIGINS` | no | Comma-separated allowed origins |
-| `STORAGE_BUCKET_RESUMES` | no | Private rubric/resume bucket name |
+| `STORAGE_BACKEND` | no | `local` (default) or `supabase` |
+| `STORAGE_LOCAL_ROOT` | no | Directory for `local` storage (default `.localdb/storage`) |
+| `STORAGE_BUCKET_RESUMES` | no | Private résumé bucket name |
+| `SIGNED_URL_TTL_SECONDS` | no | Signed-URL lifetime for Supabase downloads |
+| `MAX_UPLOAD_BYTES` | no | Upload ceiling (default 5 MB) |
+| `EXPORT_ALLOWANCE_FREE` | no | Free exports per student (default 1) |
+| `RAZORPAY_KEY_ID` | no | Enables real test-mode orders when set |
+| `RAZORPAY_KEY_SECRET` | no | Checkout signature secret |
+| `RAZORPAY_WEBHOOK_SECRET` | no | Webhook HMAC secret |
+| `RAZORPAY_AMOUNT_PAISE` | no | Price in paise (default 49900 = ₹499) |
 | `SLOT_HOLD_MINUTES` | no | Booking hold window (default 10) |
 | `LOG_LEVEL` | no | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 
-Configuration fails fast: staging/production require `SUPABASE_URL`, and every
-non-test environment requires `DATABASE_URL`.
+Configuration fails fast: staging/production require `SUPABASE_URL`,
+`STORAGE_BACKEND=supabase`, and `SUPABASE_SERVICE_ROLE_KEY`; every non-test
+environment requires `DATABASE_URL`.
 
 ## Layout
 
@@ -135,6 +184,7 @@ services/api/
 │   ├── core/           # config, logging, errors, middleware, pagination, security
 │   ├── db/             # async engine/session and typed models
 │   ├── schemas/        # request/response models and shared envelopes
+│   ├── services/       # storage, PDF extraction, ATS scan, PDF export, Razorpay
 │   ├── factory.py      # app assembly (middleware, routers, lifespan)
 │   └── main.py         # uvicorn entrypoint
 ├── scripts/            # local DB lifecycle, seed, OpenAPI export, smoke test

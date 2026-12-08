@@ -322,15 +322,17 @@ async def test_duplicate_payment_webhook_is_rejected(db: asyncpg.Connection) -> 
 
 
 async def test_audit_log_is_append_only(db: asyncpg.Connection) -> None:
-    await db.execute("INSERT INTO audit_log (action, entity) VALUES ('create', 'order')")
+    marker = f"schema-test-{uuid4()}"
+    await db.execute("INSERT INTO audit_log (action, entity) VALUES ($1, 'order')", marker)
 
     with pytest.raises(asyncpg.exceptions.RaiseError, match="append-only"):
         async with db.transaction():
-            await db.execute("UPDATE audit_log SET action = 'tampered'")
+            await db.execute("UPDATE audit_log SET action = 'tampered' WHERE action = $1", marker)
 
     with pytest.raises(asyncpg.exceptions.RaiseError, match="append-only"):
         async with db.transaction():
-            await db.execute("DELETE FROM audit_log")
+            await db.execute("DELETE FROM audit_log WHERE action = $1", marker)
 
-    count = await db.fetchval("SELECT count(*) FROM audit_log")
+    # Other tests legitimately append audit rows, so count only our marker.
+    count = await db.fetchval("SELECT count(*) FROM audit_log WHERE action = $1", marker)
     assert count == 1
